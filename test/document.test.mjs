@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getDocumentType, formatDocumentMarkdown } from '../lib/document.js'
+import { readabilityExtract } from '../lib/providers.js'
 
 test('getDocumentType detects pdf, docx, csv, json, txt by url and content-type', () => {
   assert.equal(getDocumentType('https://example.com/report.pdf'), 'pdf')
@@ -10,6 +11,21 @@ test('getDocumentType detects pdf, docx, csv, json, txt by url and content-type'
   assert.equal(getDocumentType('https://example.com/notes.txt'), 'txt')
   assert.equal(getDocumentType('https://example.com/doc.docx'), 'docx')
   assert.equal(getDocumentType('https://example.com/index.html'), null)
+})
+
+test('readability rejects DOCX instead of stripping binary', async () => {
+  const out = await readabilityExtract(
+    {},
+    { allowInternalUrls: true },
+    'http://127.0.0.1/report.docx',
+    undefined,
+    async () => new Response('PK binary docx', {
+      status: 200,
+      headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+    }),
+  )
+  assert.equal(out.ok, false)
+  assert.match(out.reason, /DOCX/)
 })
 
 test('formatDocumentMarkdown formats csv and json with code blocks', () => {
