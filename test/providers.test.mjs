@@ -67,7 +67,7 @@ test('tavilySearch parses results', async () => {
   }
 })
 
-test('firecrawlSearch parses data array', async () => {
+test('firecrawlSearch parses v2 web results', async () => {
   process.env.FIRECRAWL_API_KEY = 'fc-test'
   try {
     const out = await firecrawlSearch(
@@ -76,7 +76,7 @@ test('firecrawlSearch parses data array', async () => {
       'q',
       2,
       undefined,
-      async () => jsonResponse({ data: [{ title: 'B', url: 'https://b.test', description: 'd' }] }),
+      async () => jsonResponse({ success: true, data: { web: [{ title: 'B', url: 'https://b.test', description: 'd' }] } }),
     )
     assert.equal(out.ok, true)
     assert.equal(out.results[0].url, 'https://b.test')
