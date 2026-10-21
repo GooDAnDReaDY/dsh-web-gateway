@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## Unreleased
 
 ### Added
 - **Free-tier-first chain**: every enabled keyless attempt runs before any keyed attempt. `provider` and `skipped` now use `provider:mode` labels such as `firecrawl:free` and `firecrawl:key#2`.

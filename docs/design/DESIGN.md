@@ -43,7 +43,7 @@
 - Phase C (#13–#14): `web_gateway_research`, keyless extract fallback — shipped in 0.1.3.
 - Phase D (#23–#27): Brave Search, keyless DuckDuckGo, circuit breaker, compact pruning, category search, document extraction — shipped in 0.1.5.
 - Phase E (#28–#32): parallel search strategies (race/aggregate), semantic query caching, vision screenshot support, cost & latency dashboard, egress proxy.
-- Phase F (0.3.0): free-tier-first attempt model, keyless Firecrawl v2 search/extract, Keenable, multi-key rotation, per-mode caps, run-wide deadlines — shipped in 0.3.0.
+- Phase F: free-tier-first attempt model, keyless Firecrawl v2 search/extract, Keenable, multi-key rotation, per-mode caps, run-wide deadlines — in progress; release gate pending.
 - Packaging: staged release blocks.
 
 ## Locked Design Decisions
