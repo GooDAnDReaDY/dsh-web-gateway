@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { firecrawlSearch } from '../lib/providers.js'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { firecrawlSearch, firecrawlExtract } from '../lib/providers.js'
 import { freshnessToFirecrawlTbs } from '../lib/filters.js'
 
 function json(data, status = 200) {
@@ -83,5 +86,53 @@ test('Firecrawl 429 becomes a rate ProviderError', async () => {
       { mode: 'free' },
     ),
     (err) => err.kind === 'rate',
+  )
+})
+
+test('free Firecrawl extract omits Authorization and sends v2 scrape fields', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-fc-v2-'))
+  try {
+    let seen
+    const out = await firecrawlExtract(
+      {}, {}, 'https://example.com', undefined,
+      async (url, init) => {
+        seen = { url, headers: init.headers, body: JSON.parse(init.body) }
+        return json({ success: true, data: { markdown: '# hi' } })
+      },
+      { mode: 'free', takeScreenshot: true, dir: tmpDir },
+    )
+    assert.equal(seen.url, 'https://api.firecrawl.dev/v2/scrape')
+    assert.equal(seen.headers.authorization, undefined)
+    assert.deepEqual(seen.body.formats, ['markdown', 'screenshot'])
+    assert.equal(seen.body.maxAge, 0)
+    assert.equal(seen.body.storeInCache, false)
+    assert.equal(seen.body.skipTlsVerification, false)
+    assert.equal(out.ok, true)
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('keyed Firecrawl extract sends bearer auth', async () => {
+  let auth
+  await firecrawlExtract(
+    {}, {}, 'https://example.com', undefined,
+    async (_url, init) => {
+      auth = init.headers.authorization
+      return json({ success: true, data: { markdown: '# hi' } })
+    },
+    { mode: 'key', apiKey: 'fc-key' },
+  )
+  assert.equal(auth, 'Bearer fc-key')
+})
+
+test('Firecrawl extract 402 becomes a quota ProviderError', async () => {
+  await assert.rejects(
+    () => firecrawlExtract(
+      {}, {}, 'https://example.com', undefined,
+      async () => new Response('out of credits', { status: 402 }),
+      { mode: 'free' },
+    ),
+    (err) => err.kind === 'quota',
   )
 })
