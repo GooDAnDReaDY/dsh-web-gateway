@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  MAX_BODY_BYTES,
   crawl4aiExtract,
   exaSearch,
   firecrawlExtract,
@@ -100,6 +101,27 @@ test('exaSearch parses results', async () => {
     assert.equal(out.provider, 'exa')
   } finally {
     delete process.env.EXA_API_KEY
+  }
+})
+
+test('tavilySearch rejects a response over MAX_BODY_BYTES', async () => {
+  process.env.TAVILY_API_KEY = 'tvly-test'
+  try {
+    const big = 'x'.repeat(MAX_BODY_BYTES + 1)
+    await assert.rejects(
+      () => tavilySearch(
+        mockCtx({ TAVILY_API_KEY: 'tvly-test' }),
+        { tavilyApiKeyEnv: 'TAVILY_API_KEY' },
+        'q',
+        1,
+        'basic',
+        undefined,
+        async () => new Response(big, { status: 200, headers: { 'content-type': 'application/json' } }),
+      ),
+      /exceeds/,
+    )
+  } finally {
+    delete process.env.TAVILY_API_KEY
   }
 })
 

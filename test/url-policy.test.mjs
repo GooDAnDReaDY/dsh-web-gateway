@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   assertExtractUrlAllowed,
+  getSafeDispatcher,
   inspectExtractUrl,
   isPublicIpAddress,
   parseExtractUrl,
@@ -88,6 +89,15 @@ test('assertExtractUrlAllowed allows public DNS answers', async () => {
 test('allowInternal skips public-IP policy', async () => {
   const url = await assertExtractUrlAllowed('http://127.0.0.1/local', { allowInternal: true })
   assert.equal(url.hostname, '127.0.0.1')
+})
+
+test('getSafeDispatcher returns a real undici dispatcher for public targets', () => {
+  const dispatcher = getSafeDispatcher({
+    allowInternal: false,
+    resolve: async () => [{ address: '8.8.8.8', family: 4 }],
+  })
+  assert.equal(typeof dispatcher.dispatch, 'function')
+  assert.equal(getSafeDispatcher({ allowInternal: true }), undefined)
 })
 
 test('isPublicIpAddress blocks NAT64 local-use and Teredo', () => {
