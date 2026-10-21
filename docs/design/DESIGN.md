@@ -43,6 +43,7 @@
 - Phase C (#13–#14): `web_gateway_research`, keyless extract fallback — shipped in 0.1.3.
 - Phase D (#23–#27): Brave Search, keyless DuckDuckGo, circuit breaker, compact pruning, category search, document extraction — shipped in 0.1.5.
 - Phase E (#28–#32): parallel search strategies (race/aggregate), semantic query caching, vision screenshot support, cost & latency dashboard, egress proxy.
+- Phase F (0.3.0): free-tier-first attempt model, keyless Firecrawl v2 search/extract, Keenable, multi-key rotation, per-mode caps, run-wide deadlines — shipped in 0.3.0.
 - Packaging: staged release blocks.
 
 ## Locked Design Decisions
@@ -52,3 +53,4 @@
 
 - 2026-09-24 — Circuit breaker trips on consecutive 4xx/5xx errors with 5-minute cooldown; reason: eliminate long agent timeouts on broken endpoints.
 - 2026-09-24 — Compact extract enabled by default with code preservation; reason: agent context optimization.
+- 2026-10-21 — A provider expands into `provider:mode` attempts, and every free attempt runs before any keyed attempt; reason: spend free capacity first without mixing caps; revisit only with an explicit configuration change.
