@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   assertExtractUrlAllowed,
+  inspectExtractUrl,
   isPublicIpAddress,
   parseExtractUrl,
   UrlPolicyError,
@@ -35,6 +36,24 @@ test('isPublicIpAddress blocks private and loopback', () => {
   assert.equal(isPublicIpAddress('::ffff:808:808'), true)
   assert.equal(isPublicIpAddress('2001:4860:4860::8888'), true)
   assert.equal(isPublicIpAddress('2606:4700:4700::1111'), true)
+})
+
+test('inspectExtractUrl reports a private target without throwing when allowed', async () => {
+  const out = await inspectExtractUrl('http://127.0.0.1/admin', { allowInternal: true })
+  assert.equal(out.publicTarget, false)
+  assert.equal(out.url.hostname, '127.0.0.1')
+})
+
+test('inspectExtractUrl reports a public literal target', async () => {
+  const out = await inspectExtractUrl('http://8.8.8.8/', { allowInternal: true })
+  assert.equal(out.publicTarget, true)
+})
+
+test('inspectExtractUrl still blocks a private target when internal is not allowed', async () => {
+  await assert.rejects(
+    () => inspectExtractUrl('http://127.0.0.1/admin'),
+    UrlPolicyError,
+  )
 })
 
 test('assertExtractUrlAllowed blocks literal private hosts', async () => {

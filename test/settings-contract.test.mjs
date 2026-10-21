@@ -50,7 +50,7 @@ test('defaults survive for fields the profile never set', () => {
   assert.equal(live.defaultLimit, 5)
   assert.equal(live.timeoutMs, 30000)
   assert.equal(live.diskCacheEnabled, true)
-  assert.equal(live.searchProviderOrder, 'tavily,brave,firecrawl,exa,searxng,duckduckgo')
+  assert.equal(live.searchProviderOrder, 'firecrawl,keenable,searxng,duckduckgo,tavily,brave,exa')
 })
 
 test('card mounts on seats that exist in 0.1.7-rc.2 and 0.2.0', async () => {
