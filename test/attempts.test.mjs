@@ -59,6 +59,21 @@ test('ineligible attempts are dropped', () => {
   assert.deepEqual(attempts.map((a) => a.label), ['firecrawl:free'])
 })
 
+test('firecrawl is ineligible when news meets freshness', () => {
+  assert.equal(
+    supportsRequestFilters('firecrawl', 'search', { category: 'news', freshness: 'day' }),
+    false,
+  )
+  assert.equal(
+    supportsRequestFilters('firecrawl', 'search', { category: 'news', freshness: 'any' }),
+    true,
+  )
+  assert.equal(
+    supportsRequestFilters('firecrawl', 'search', { category: 'general', freshness: 'day' }),
+    true,
+  )
+})
+
 test('disabling keyless leaves keyed attempts only', () => {
   const attempts = expandAttempts({
     kind: 'search',

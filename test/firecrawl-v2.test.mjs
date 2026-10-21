@@ -89,6 +89,8 @@ test('Firecrawl 429 becomes a rate ProviderError', async () => {
   )
 })
 
+const PNG_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+
 test('free Firecrawl extract omits Authorization and sends v2 scrape fields', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-fc-v2-'))
   try {
@@ -97,7 +99,7 @@ test('free Firecrawl extract omits Authorization and sends v2 scrape fields', as
       {}, {}, 'https://example.com', undefined,
       async (url, init) => {
         seen = { url, headers: init.headers, body: JSON.parse(init.body) }
-        return json({ success: true, data: { markdown: '# hi' } })
+        return json({ success: true, data: { markdown: '# hi', screenshot: PNG_DATA_URI } })
       },
       { mode: 'free', takeScreenshot: true, dir: tmpDir },
     )
@@ -108,9 +110,20 @@ test('free Firecrawl extract omits Authorization and sends v2 scrape fields', as
     assert.equal(seen.body.storeInCache, false)
     assert.equal(seen.body.skipTlsVerification, false)
     assert.equal(out.ok, true)
+    assert.ok(out.screenshot)
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
+})
+
+test('Firecrawl extract fails when a requested screenshot is missing', async () => {
+  const out = await firecrawlExtract(
+    {}, {}, 'https://example.com', undefined,
+    async () => json({ success: true, data: { markdown: '# hi' } }),
+    { mode: 'free', takeScreenshot: true },
+  )
+  assert.equal(out.ok, false)
+  assert.match(out.reason, /screenshot/i)
 })
 
 test('keyed Firecrawl extract sends bearer auth', async () => {

@@ -46,6 +46,25 @@ test('firecrawl:key#2 shares the keyed cap', async () => {
   assert.deepEqual(checks, [['firecrawl:key', 10]])
 })
 
+test('an aborted race loser does not open the breaker', async () => {
+  let failures = 0
+  const { withGuards } = makeGuards({
+    dailyCaps: { check: () => ({ ok: true }), record: () => {} },
+    circuitBreaker: {
+      check: () => ({ ok: true }),
+      recordSuccess: () => {},
+      recordFailure: () => { failures += 1 },
+    },
+    telemetry: { record: () => {} },
+    capsFromConfig: () => ({}),
+  })
+  const run = withGuards({ label: 'firecrawl:free' }, {}, async () => {
+    throw Object.assign(new Error('aborted'), { name: 'AbortError' })
+  })
+  await assert.rejects(() => run())
+  assert.equal(failures, 0)
+})
+
 test('a disabled cap returns the cap reason with the attempt label', async () => {
   const { withGuards } = makeGuards({
     dailyCaps: {

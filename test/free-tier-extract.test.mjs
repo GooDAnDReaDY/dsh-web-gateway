@@ -105,6 +105,8 @@ test('public extract uses keyless Firecrawl first', async () => {
   assert.equal(calls[0].auth, undefined)
 })
 
+const PNG_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+
 test('take_screenshot requests the screenshot format from free Firecrawl', async () => {
   let formats
   const result = await runExtractWith(
@@ -112,11 +114,58 @@ test('take_screenshot requests the screenshot format from free Firecrawl', async
     {},
     async (_url, init) => {
       formats = JSON.parse(init.body).formats
-      return new Response(JSON.stringify({ success: true, data: { markdown: '# hi' } }), { status: 200 })
+      return new Response(JSON.stringify({
+        success: true,
+        data: { markdown: '# hi', screenshot: PNG_DATA_URI },
+      }), { status: 200 })
     },
     { url: 'http://8.8.8.8/', take_screenshot: true },
   )
 
   assert.equal(result.provider, 'firecrawl:free')
   assert.deepEqual(formats, ['markdown', 'screenshot'])
+  assert.ok(result.screenshot)
+})
+
+test('extract honors an already-spent deadline', async () => {
+  let called = false
+  await assert.rejects(
+    () => runExtractWith(
+      { FIRECRAWL_API_KEY: 'fc-key' },
+      { extractDeadlineMs: -1 },
+      async () => {
+        called = true
+        return new Response(JSON.stringify({ success: true, data: { markdown: '# hi' } }), { status: 200 })
+      },
+      { url: 'http://8.8.8.8/' },
+    ),
+    /all providers failed.*deadline/,
+  )
+  assert.equal(called, false)
+})
+
+test('a screenshot-less free extract falls through to the keyed attempt', async () => {
+  let calls = 0
+  const result = await runExtractWith(
+    { FIRECRAWL_API_KEY: 'fc-key' },
+    {},
+    async (_url, init) => {
+      calls += 1
+      if (!init?.headers?.authorization) {
+        return new Response(JSON.stringify({
+          success: true,
+          data: { markdown: '# free' },
+        }), { status: 200 })
+      }
+      return new Response(JSON.stringify({
+        success: true,
+        data: { markdown: '# keyed', screenshot: PNG_DATA_URI },
+      }), { status: 200 })
+    },
+    { url: 'http://8.8.8.8/', take_screenshot: true },
+  )
+
+  assert.equal(calls, 2)
+  assert.equal(result.provider, 'firecrawl:key')
+  assert.ok(result.screenshot)
 })

@@ -56,7 +56,7 @@ function baseConfig(extra = {}) {
   }
 }
 
-async function runSearchWith(keys, extraConfig, mockFetch) {
+async function runSearchWith(keys, extraConfig, mockFetch, args = { query: 'q' }) {
   const original = globalThis.fetch
   globalThis.fetch = mockFetch
   try {
@@ -64,7 +64,7 @@ async function runSearchWith(keys, extraConfig, mockFetch) {
       const ctx = makeCtx(keys)
       apply(ctx, baseConfig(extraConfig))
       return await ctx.toolsMap.web_gateway_search.execute(
-        { query: 'q' },
+        args,
         { signal: undefined },
       )
     })
@@ -131,6 +131,25 @@ test('key rotation uses the next key after an auth failure', async () => {
   )
 
   assert.equal(result.provider, 'firecrawl:key#2')
+})
+
+test('news plus freshness skips Firecrawl for a provider that honors both', async () => {
+  const calls = []
+  const result = await runSearchWith(
+    { FIRECRAWL_API_KEY: 'fc-key', TAVILY_API_KEY: 'tv-key' },
+    { searchProviderOrder: 'firecrawl,tavily', tavilyApiKeyEnv: 'TAVILY_API_KEY' },
+    async (url) => {
+      calls.push(String(url))
+      if (String(url).includes('firecrawl')) return webResponse('F', 'https://f.test')
+      return new Response(JSON.stringify({
+        results: [{ title: 'T', url: 'https://t.test', content: 'S' }],
+      }), { status: 200 })
+    },
+    { query: 'q', category: 'news', freshness: 'day' },
+  )
+
+  assert.equal(result.provider, 'tavily:key')
+  assert.ok(calls.every((url) => !url.includes('api.firecrawl.dev')))
 })
 
 test('race never starts a keyed attempt before the free tier settles', async () => {

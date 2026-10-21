@@ -149,7 +149,7 @@ Firecrawl v2 search maps what it can:
 
 - `category=general` -> `sources: ['web']`
 - `category=news` -> `sources: ['news']`
-- `category=code` -> `categories: ['github']`
+- `category=code` -> `categories: ['developer']`
 - `category=academic` -> `categories: ['research']`
 - `freshness=day|week|month` -> `tbs: 'qdr:d'|'qdr:w'|'qdr:m'`
 

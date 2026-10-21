@@ -7,6 +7,7 @@ import {
   SEARCH_PROVIDER_IDS,
   parseProviderOrder,
   runProviderChain,
+  runProviderRace,
 } from '../lib/chain.js'
 
 test('parseProviderOrder falls back to defaults on empty', () => {
@@ -100,5 +101,71 @@ test('runProviderChain stops at the deadline', async () => {
   ], { deadlineAt: Date.now() - 1 })
   assert.equal(out.ok, false)
   assert.deepEqual(ran, [])
+  assert.match(out.skipped[0].reason, /deadline/)
+})
+
+test('runProviderChain explains an empty attempt list', async () => {
+  const out = await runProviderChain([])
+  assert.equal(out.ok, false)
+  assert.match(out.skipped[0].reason, /filters/)
+})
+
+test('runProviderChain infers an empty failure and skips remaining keys', async () => {
+  const ran = []
+  const out = await runProviderChain([
+    {
+      name: 'firecrawl:key', provider: 'firecrawl', mode: 'key',
+      run: async () => { ran.push(1); return { ok: false, provider: 'firecrawl:key', reason: 'empty' } },
+    },
+    {
+      name: 'firecrawl:key#2', provider: 'firecrawl', mode: 'key',
+      run: async () => { ran.push(2); return { ok: true, provider: 'firecrawl:key#2' } },
+    },
+  ])
+  assert.equal(out.ok, false)
+  assert.deepEqual(ran, [1])
+})
+
+test('runProviderChain infers a server failure from HTTP 500', async () => {
+  const ran = []
+  const out = await runProviderChain([
+    {
+      name: 'firecrawl:key', provider: 'firecrawl', mode: 'key',
+      run: async () => { ran.push(1); throw new Error('HTTP 500') },
+    },
+    {
+      name: 'firecrawl:key#2', provider: 'firecrawl', mode: 'key',
+      run: async () => { ran.push(2); return { ok: true, provider: 'firecrawl:key#2' } },
+    },
+  ])
+  assert.equal(out.ok, false)
+  assert.deepEqual(ran, [1])
+})
+
+test('runProviderChain aborts an attempt after timeoutMs', async () => {
+  const out = await runProviderChain([
+    {
+      name: 'slow', provider: 'slow', mode: 'free',
+      run: (signal) => new Promise((resolve) => {
+        const timer = setTimeout(() => resolve({ ok: true, provider: 'slow' }), 1000)
+        signal?.addEventListener('abort', () => {
+          clearTimeout(timer)
+          resolve({ ok: false, provider: 'slow', reason: 'aborted', kind: 'network' })
+        }, { once: true })
+      }),
+    },
+  ], { timeoutMs: 10 })
+  assert.equal(out.ok, false)
+  assert.match(out.skipped[0].reason, /aborted|timeout/i)
+})
+
+test('runProviderRace respects a spent deadline', async () => {
+  const out = await runProviderRace([
+    {
+      name: 'a', provider: 'a', mode: 'free',
+      run: async () => { throw new Error('should not run') },
+    },
+  ], { concurrency: 1, deadlineAt: Date.now() - 1 })
+  assert.equal(out.ok, false)
   assert.match(out.skipped[0].reason, /deadline/)
 })

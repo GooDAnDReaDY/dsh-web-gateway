@@ -14,6 +14,8 @@
 ### Changed
 - Default search order is now `firecrawl,keenable,searxng,duckduckgo,tavily,brave,exa`.
 - Firecrawl search and extract use the v2 endpoints.
+- Keyless Firecrawl search and extract are enabled by default, so public queries and URLs are sent to `api.firecrawl.dev` even without a key. Set `firecrawlKeylessSearch=false` / `firecrawlKeylessFetch=false` to keep those flows keyed or local.
+- Daily caps for Firecrawl now live under `firecrawl:free` / `firecrawl:key`; old `firecrawl` counters are no longer read.
 - Existing installs that never saved `searchProviderOrder` start using Keenable after upgrade; opt out with `keenableEnabled=false`.
 
 ### Fixed

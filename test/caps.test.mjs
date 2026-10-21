@@ -36,6 +36,7 @@ test('capsFromConfig exposes free and keyed labels', () => {
   assert.equal(caps['firecrawl:key'], 10)
   assert.equal(caps['keenable:free'], 200)
   assert.equal(caps['keenable:key'], 20)
+  assert.equal('firecrawl' in caps, false)
 })
 
 test('cap labels fold providers without split caps', () => {
