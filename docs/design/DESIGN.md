@@ -3,7 +3,7 @@
 ## Product / Purpose
 - Purpose: resilient fallback web search and page extract for DSH agents when built-in web tools fail.
 - Audience: DSH operators and agent users who need multi-provider search.
-- Status: public plugin `0.2.2`; audit fixes #65–#73 merged in `main` on 2026-10-21.
+- Status: public plugin `0.2.3`; audit fixes #65–#73 released on 2026-10-21.
 
 ## User Surfaces
 - Web/UI: settings card via `plugins.item` and `plugins.row.config` (collapsed by default). `settings.plugin.item` was retired before DSH 0.1.7-rc.2.
@@ -31,7 +31,7 @@ Method checks return `405` with `Allow` for unsupported methods. Cross-site requ
 | GitHub | Product source, README trio, `CHANGELOG.md`, `LICENSE`, `cordis.patch.yml`, `lib/`, `media/` | `docs/**`, `openwiki/**`, `AGENTS.md`, `index.md`, tests, plans, `scripts/`, audits, credentials |
 | Gitea | Full source and internal documentation | — |
 
-Publication composition checked 2026-10-21: `npm pack --dry-run` — 24 files, 112,452 B packed, no file over 262,144 B; GitHub tree contains product files only.
+Publication composition checked 2026-10-21: `npm pack --dry-run` — 24 files, 112,435 B packed, no file over 262,144 B; GitHub tree contains product files only.
 
 ## Visual Direction
 - Native DSH settings card tokens (`--dsw-alias-*`), 12px radius, chevron from primitives when available.

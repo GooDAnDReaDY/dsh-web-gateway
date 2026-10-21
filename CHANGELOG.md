@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.3
 
 ### Fixed
 - **SSRF connect-time DNS pinning** (#65): `undici` is now a direct dependency; `getSafeDispatcher` returns a real Agent/ProxyAgent, and its lookup hook supports promise resolvers. The documented connect-time rebinding protection is now active.
