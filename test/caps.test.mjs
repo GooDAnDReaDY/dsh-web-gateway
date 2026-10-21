@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { capsFromConfig, makeDailyCaps } from '../lib/caps.js'
+import { normalizeCapLabel } from '../lib/attempts.js'
 
 test('daily caps gate and record', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gw-caps-'))
@@ -22,4 +23,25 @@ test('daily caps gate and record', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('capsFromConfig exposes free and keyed labels', () => {
+  const caps = capsFromConfig({
+    dailyCapFirecrawlFree: 100,
+    dailyCapFirecrawl: 10,
+    dailyCapKeenableFree: 200,
+    dailyCapKeenable: 20,
+  })
+  assert.equal(caps['firecrawl:free'], 100)
+  assert.equal(caps['firecrawl:key'], 10)
+  assert.equal(caps['keenable:free'], 200)
+  assert.equal(caps['keenable:key'], 20)
+})
+
+test('cap labels fold providers without split caps', () => {
+  assert.equal(normalizeCapLabel('firecrawl:key#2'), 'firecrawl:key')
+  assert.equal(normalizeCapLabel('firecrawl:free'), 'firecrawl:free')
+  assert.equal(normalizeCapLabel('tavily:key'), 'tavily')
+  assert.equal(normalizeCapLabel('searxng:free'), 'searxng')
+  assert.equal(normalizeCapLabel('crawl4ai:key'), 'crawl4ai')
 })
