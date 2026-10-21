@@ -74,6 +74,17 @@ test('firecrawl is ineligible when news meets freshness', () => {
   )
 })
 
+test('tavily needs the news category for a day filter', () => {
+  assert.equal(
+    supportsRequestFilters('tavily', 'search', { category: 'general', freshness: 'day' }),
+    false,
+  )
+  assert.equal(
+    supportsRequestFilters('tavily', 'search', { category: 'news', freshness: 'day' }),
+    true,
+  )
+})
+
 test('disabling keyless leaves keyed attempts only', () => {
   const attempts = expandAttempts({
     kind: 'search',
