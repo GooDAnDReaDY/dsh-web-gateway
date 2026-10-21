@@ -3,7 +3,7 @@
 ## Product / Purpose
 - Purpose: resilient fallback web search and page extract for DSH agents when built-in web tools fail.
 - Audience: DSH operators and agent users who need multi-provider search.
-- Status: public plugin `0.2.2`; audit fixes for #65–#73 on branch `fix/audit-65-73`.
+- Status: public plugin `0.2.2`; audit fixes #65–#73 merged in `main` on 2026-10-21.
 
 ## User Surfaces
 - Web/UI: settings card via `plugins.item` and `plugins.row.config` (collapsed by default). `settings.plugin.item` was retired before DSH 0.1.7-rc.2.

@@ -15,7 +15,7 @@ Internal project notes. This directory is tracked in Gitea but excluded from npm
 
 ## Current work
 
-Audit findings `#65–#73` are being fixed on `fix/audit-65-73`:
+Audit findings `#65–#73` were fixed on `fix/audit-65-73` and merged in `main` on 2026-10-21:
 
 - SSRF connect-time DNS pinning and `undici`
 - same-origin health/update routes for remote DSH UI
