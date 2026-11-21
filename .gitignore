@@ -7,3 +7,4 @@ credentials.yaml
 *.tgz
 .DS_Store
 coverage/
+.commandcode/
