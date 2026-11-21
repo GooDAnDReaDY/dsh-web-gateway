@@ -10,7 +10,8 @@ DSH plugin: `web_gateway_search` + `web_gateway_extract` with multi-provider fal
 
 ## Commands
 - `npm test` — offline unit tests
-- `npm run check` — syntax check
+- `npm run check` — syntax check, pack size and npm audit (`--omit=dev`)
+- `npm audit --omit=dev` — production dependencies security check
 
 ## Constraints (MUST NOT)
 - Do not create or leave release tarballs (*.tgz) in checkout root; pack to /tmp.
