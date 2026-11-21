@@ -96,6 +96,6 @@ test('client styles use canonical theme tokens with no ghost fallbacks', async (
   const client = await readFile(resolve(root, 'lib/client.js'), 'utf8')
   assert.doesNotMatch(client, /state-danger-primary/)
   assert.doesNotMatch(client, /state-warning-primary/)
-  assert.match(client, /var\(--dsw-alias-state-error-primary, #ef4444\)/)
-  assert.match(client, /var\(--dsw-alias-state-warn-primary, #f59e0b\)/)
+  assert.match(client, /var\(--dsw-alias-state-error-primary\)/)
+  assert.match(client, /var\(--dsw-alias-state-warn-primary\)/)
 })

@@ -50,7 +50,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/providers.js && node --check lib/url-policy.js && node --check lib/attempts.js && node --check lib/guards.js && node scripts/pack-check.mjs"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/providers.js && node --check lib/url-policy.js && node --check lib/attempts.js && node --check lib/guards.js && node scripts/pack-check.mjs && npm audit --omit=dev"
   },
   "dsh": {
     "bundle": {
@@ -75,5 +75,6 @@
     "@deepseek-ai/schemastery": "^3.18.4",
     "@deepseek-ai/dsh-host-webserver": "^0.1.7-rc.2 || ^0.2.0-rc.1",
     "@deepseek-ai/dsh-settings": "^0.1.7-rc.2 || ^0.2.0-rc.1"
-  }
+  },
+  "packageManager": "npm@10.9.8"
 }
