@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4
+
+### Fixed & Hardened
+- **Artifact Isolation & Verification (#76)**: Removed untracked release archive from repository root; added `scripts/pack-check.mjs` to `npm run check` to verify package contents and enforce out-of-tree tarball packaging. Updated `AGENTS.md`.
+- **Worktree Hygiene (#77)**: Cleaned up merged worktrees and deleted branches (`fix/dsh-web-gateway-config-forms`, `fix/web-gateway-0.1.7-0.2.0-settings`); verified commit ancestor status against `origin/main`.
+- **Lockfile & Audit Verification (#78)**: Generated and committed `package-lock.json`, pinned `packageManager` (`npm@10.9.8`), and enforced `npm audit --omit=dev` in `npm run check` (0 vulnerabilities). Documented in `AGENTS.md` and `index.md`.
+- **Theme Tokens & Clean Workspace (#79)**: Added `.commandcode/` to `.gitignore`, replaced CSS color literals in `lib/client.js` with canonical theme variables, and routed server warnings strictly to `ctx.logger`.
+
 ## 0.2.3
 
 ### Fixed
