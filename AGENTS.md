@@ -13,6 +13,7 @@ DSH plugin: `web_gateway_search` + `web_gateway_extract` with multi-provider fal
 - `npm run check` — syntax check
 
 ## Constraints (MUST NOT)
+- Do not create or leave release tarballs (*.tgz) in checkout root; pack to /tmp.
 - Do not register tools named `web_search` or `web_fetch`
 - Do not hardcode secrets, internal IPs, or host paths in published files
 - Do not enable `allowInternalUrls` by default
