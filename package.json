@@ -1,6 +1,6 @@
 {
   "name": "@goodandready/dsh-web-gateway",
-  "version": "0.2.4",
+  "version": "0.2.6",
   "description": "Resilient web search and page extract tools for DeepSeek Harness with free-tier-first Firecrawl / Keenable / SearXNG / DuckDuckGo attempts, then Tavily / Brave / Exa keys, circuit breaker and SSRF-safe extract.",
   "type": "module",
   "main": "./lib/index.js",
@@ -46,7 +46,8 @@
     "url": "https://github.com/GooDAnDReaDY/dsh-web-gateway/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": ">=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
@@ -70,11 +71,11 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-tools": "^0.1.7-rc.2 || ^0.2.0-rc.1",
-    "@deepseek-ai/dsh-credentials": "^0.1.7-rc.2 || ^0.2.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0",
+    "@deepseek-ai/dsh-credentials": "^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0",
     "@deepseek-ai/schemastery": "^3.18.4",
-    "@deepseek-ai/dsh-host-webserver": "^0.1.7-rc.2 || ^0.2.0-rc.1",
-    "@deepseek-ai/dsh-settings": "^0.1.7-rc.2 || ^0.2.0-rc.1"
+    "@deepseek-ai/dsh-host-webserver": "^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0",
+    "@deepseek-ai/dsh-settings": "^0.1.7-rc.2 || ^0.2.0-rc.1 || >=0.3.0-alpha.1 <0.4.0-0"
   },
   "packageManager": "npm@10.9.8"
 }
