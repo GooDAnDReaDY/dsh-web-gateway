@@ -1,3 +1,7 @@
+## 0.2.7 (2026-12-19)
+
+- Hygiene (#85): replaced two silent void-catch blocks in lib/client.js with debug logs.
+
 ## 0.2.6 (2026-12-14)
 
 - Fix: ???? `dsh-tools`, `dsh-credentials`, `dsh-host-webserver`, `dsh-settings` ???????? ????? 0.3-arm; `engines.dsh` ??? ???????? 0.3.
