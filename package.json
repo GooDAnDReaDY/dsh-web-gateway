@@ -1,6 +1,6 @@
 {
   "name": "@goodandready/dsh-web-gateway",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Resilient web search and page extract tools for DeepSeek Harness with free-tier-first Firecrawl / Keenable / SearXNG / DuckDuckGo attempts, then Tavily / Brave / Exa keys, circuit breaker and SSRF-safe extract.",
   "type": "module",
   "main": "./lib/index.js",
@@ -17,7 +17,9 @@
     "README.ru.md",
     "README.zh.md",
     "LICENSE",
-    "media/"
+    "media/",
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "license": "MIT",
   "keywords": [
@@ -51,7 +53,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/providers.js && node --check lib/url-policy.js && node --check lib/attempts.js && node --check lib/guards.js && node scripts/pack-check.mjs && npm audit --omit=dev"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/providers.js && node --check lib/url-policy.js && node --check lib/attempts.js && node --check lib/guards.js && node scripts/pack-check.mjs && npm audit --omit=dev",
+    "check:self": "node scripts/dsh-plugin-check.mjs --root ."
   },
   "dsh": {
     "bundle": {
